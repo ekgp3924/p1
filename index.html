@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>중학교 2학년 과학 - 시차와 연주 시차 시뮬레이션</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75rem;
+            touch-action: none;
+        }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+            border: 2px solid #ffffff;
+        }
+        .custom-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+            border: 2px solid #ffffff;
+        }
+        .tab-btn.active {
+            background-color: #0284c7;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-900 text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-slate-800/90 border-b border-slate-700 backdrop-blur sticky top-0 z-50 px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-2.5 sm:space-x-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-sky-500 text-slate-900 font-extrabold px-2.5 py-1 rounded-lg text-xs sm:text-sm">
+                        중2 과학
+                    </div>
+                    <h1 class="text-base sm:text-lg md:text-xl font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                        <i class="fa-solid fa-shuttle-space text-sky-400"></i>
+                        <span>시차와 연주 시차 시뮬레이션</span>
+                    </h1>
+                </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <div class="flex w-full md:w-auto bg-slate-950 p-1 rounded-xl border border-slate-800 justify-between sm:justify-start overflow-x-auto">
+                <button onclick="switchTab('tab1')" id="tab1-btn" class="tab-btn active flex-1 sm:flex-initial px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap text-center">
+                    <i class="fa-solid fa-eye mr-1 sm:mr-1.5"></i>1. 연필 시차 체험
+                </button>
+                <button onclick="switchTab('tab2')" id="tab2-btn" class="tab-btn flex-1 sm:flex-initial px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap text-center">
+                    <i class="fa-solid fa-star mr-1 sm:mr-1.5"></i>2. 별의 연주 시차
+                </button>
+                <button onclick="switchTab('tab3')" id="tab3-btn" class="tab-btn flex-1 sm:flex-initial px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap text-center">
+                    <i class="fa-solid fa-graduation-cap mr-1 sm:mr-1.5"></i>3. 개념 확인 퀴즈
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
+
+        <!-- TAB 1: 연필 시차 체험 -->
+        <section id="tab1" class="tab-content space-y-4">
+            <!-- Learning Objective Badge -->
+            <div class="bg-slate-800/60 border border-sky-500/30 rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                <div class="bg-sky-500/20 text-sky-400 p-2 sm:p-2.5 rounded-lg shrink-0 mt-0.5">
+                    <i class="fa-solid fa-lightbulb text-lg sm:text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-sky-300 text-xs sm:text-sm md:text-base">오늘의 학습 목표</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
+                        관측 위치가 달라짐에 따라 배경에 대한 물체의 위치가 달라지는 <b>시차 현상</b>을 체험하고, <b>물체까지의 거리와 시차의 관계</b>를 이해할 수 있습니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Control Bar -->
+            <div class="bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 sm:gap-4">
+                <!-- Eye Selector -->
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-300 shrink-0">👁️ 관측 눈 선택:</span>
+                    <div class="inline-flex bg-slate-950 p-1 rounded-lg border border-slate-700 w-full sm:w-auto justify-between sm:justify-start">
+                        <button onclick="setPencilEye('left')" id="eye-left-btn" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-slate-800 text-slate-300 hover:text-white">
+                            왼쪽 눈만
+                        </button>
+                        <button onclick="setPencilEye('both')" id="eye-both-btn" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-sky-600 text-white font-bold">
+                            양쪽 눈 모두
+                        </button>
+                        <button onclick="setPencilEye('right')" id="eye-right-btn" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-slate-800 text-slate-300 hover:text-white">
+                            오른쪽 눈만
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pencil Distance Slider -->
+                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0 md:max-w-md bg-slate-900/60 md:bg-transparent p-2 md:p-0 rounded-lg">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-300 shrink-0">📏 연필 거리:</span>
+                    <span class="text-xs text-amber-400 font-bold shrink-0">가까움</span>
+                    <input type="range" id="pencilDistSlider" min="20" max="80" value="40" oninput="updatePencilSimulation()" class="custom-slider w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    <span class="text-xs text-emerald-400 font-bold shrink-0">멀어짐</span>
+                </div>
+            </div>
+
+            <!-- Responsive Split View Grid: Left 2/3 (Lab), Right 1/3 (Actual View) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                <!-- Left 2/3: Virtual Lab (Top-down view) -->
+                <div class="lg:col-span-2 bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col h-[400px] sm:h-[480px] lg:h-[540px]">
+                    <div class="flex justify-between items-center mb-2.5 shrink-0">
+                        <h3 class="font-bold text-slate-200 text-xs sm:text-sm md:text-base flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-sky-400 inline-block shrink-0"></span>
+                            <span>가상 실험실 (왼쪽 2/3 영역 — 위에서 내려다본 모습)</span>
+                        </h3>
+                        <span class="text-[10px] sm:text-xs text-slate-400 bg-slate-900 px-2 sm:px-2.5 py-1 rounded-full border border-slate-700 whitespace-nowrap">그림 VIII-1 & 282p 실습</span>
+                    </div>
+                    <div class="canvas-container flex-1 bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                        <canvas id="pencilLabCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right 1/3: Actual View (First-Person view) -->
+                <div class="lg:col-span-1 bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col h-[350px] sm:h-[420px] lg:h-[540px]">
+                    <div class="flex justify-between items-center mb-2.5 shrink-0">
+                        <h3 class="font-bold text-slate-200 text-xs sm:text-sm md:text-base flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block shrink-0"></span>
+                            <span>실제 관측 시야 (오른쪽 1/3 영역)</span>
+                        </h3>
+                        <span class="text-[10px] sm:text-xs text-emerald-400 bg-emerald-950 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-800 whitespace-nowrap">눈으로 보는 모습</span>
+                    </div>
+                    <div class="canvas-container flex-1 bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                        <canvas id="pencilFirstPersonCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Feedback Box -->
+            <div id="pencilFeedback" class="bg-slate-800/80 border-l-4 border-amber-400 p-3.5 sm:p-4 rounded-r-xl text-xs sm:text-sm text-slate-200 leading-relaxed shadow-md">
+                <!-- Javascript dynamically updates this -->
+            </div>
+        </section>
+
+        <!-- TAB 2: 별의 연주 시차 -->
+        <section id="tab2" class="tab-content space-y-4 hidden">
+            <!-- Learning Objective Badge -->
+            <div class="bg-slate-800/60 border border-indigo-500/30 rounded-xl p-3.5 sm:p-4 flex items-start gap-3">
+                <div class="bg-indigo-500/20 text-indigo-400 p-2 sm:p-2.5 rounded-lg shrink-0 mt-0.5">
+                    <i class="fa-solid fa-globe text-lg sm:text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-indigo-300 text-xs sm:text-sm md:text-base">그림 VIII-2 심화 학습: 별의 연주 시차와 거리</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
+                        지구가 태양 둘레를 공전하기 때문에 관측 위치가 달라집니다. <b>가까운 별 S(빨간색)</b>와 <b>멀리 있는 별 T(파란색)</b>의 연주 시차 차이를 비교해보세요!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stellar Controls Bar -->
+            <div class="bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4">
+                <!-- Earth Orbit Position Switch -->
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-300 shrink-0">🌍 지구 위치:</span>
+                    <button onclick="toggleEarthPos()" id="earthToggleBtn" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition-all shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span id="earthPosText">현재: E₁ (1월) ➔ E₂ (7월)로 이동하기</span>
+                    </button>
+                </div>
+
+                <!-- Star Distance Sliders -->
+                <div class="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 flex-1 min-w-0 max-w-xl bg-slate-900/50 p-2 sm:p-0 rounded-lg">
+                    <div class="flex items-center gap-2 w-full">
+                        <span class="text-xs font-bold text-red-400 shrink-0">별 S 거리:</span>
+                        <input type="range" id="starSDistSlider" min="150" max="280" value="180" oninput="updateStellarSimulation()" class="custom-slider w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div class="flex items-center gap-2 w-full">
+                        <span class="text-xs font-bold text-sky-400 shrink-0">별 T 거리:</span>
+                        <input type="range" id="starTDistSlider" min="300" max="480" value="380" oninput="updateStellarSimulation()" class="custom-slider w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Speech Bubble Action Button -->
+                <button onclick="toggleStarTParallaxHighlight()" id="highlightTBtn" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-amber-300 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    <span>말풍선 미션: 별 T의 연주 시차 보기</span>
+                </button>
+            </div>
+
+            <!-- Responsive Split View Grid: Left 2/3 (Space System), Right 1/3 (Earth Celestial View) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                <!-- Left 2/3: Space Diagram (Solar System & Celestial Sphere Arc) -->
+                <div class="lg:col-span-2 bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col h-[420px] sm:h-[480px] lg:h-[540px]">
+                    <div class="flex justify-between items-center mb-2.5 shrink-0">
+                        <h3 class="font-bold text-slate-200 text-xs sm:text-sm md:text-base flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-indigo-400 inline-block shrink-0"></span>
+                            <span>우주 조감도 (왼쪽 2/3 영역 — 가상 실험실)</span>
+                        </h3>
+                        <span class="text-[10px] sm:text-xs text-slate-400 bg-slate-900 px-2 sm:px-2.5 py-1 rounded-full border border-slate-700 whitespace-nowrap">그림 VIII-2 원본 완벽 복원</span>
+                    </div>
+                    <div class="canvas-container flex-1 bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                        <canvas id="stellarSpaceCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right 1/3: Celestial View as seen from Earth -->
+                <div class="lg:col-span-1 bg-slate-800 rounded-xl p-3.5 sm:p-4 border border-slate-700 flex flex-col h-[350px] sm:h-[420px] lg:h-[540px]">
+                    <div class="flex justify-between items-center mb-2.5 shrink-0">
+                        <h3 class="font-bold text-slate-200 text-xs sm:text-sm md:text-base flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-amber-400 inline-block shrink-0"></span>
+                            <span>지구에서 본 밤하늘 천구 (오른쪽 1/3 영역)</span>
+                        </h3>
+                        <span class="text-[10px] sm:text-xs text-amber-400 bg-amber-950 px-2 sm:px-2.5 py-1 rounded-full border border-amber-800 whitespace-nowrap">실제 별의 움직임</span>
+                    </div>
+                    <div class="canvas-container flex-1 bg-slate-950 rounded-lg border border-slate-800 overflow-hidden">
+                        <canvas id="stellarSkyCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data & Explanation Board -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Measurement Values -->
+                <div class="bg-slate-800 p-3.5 sm:p-4 rounded-xl border border-slate-700 space-y-2">
+                    <h4 class="font-bold text-sky-400 text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-calculator"></i> 실시간 시차 및 연주 시차 측정값
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div class="bg-slate-900/80 p-2.5 sm:p-3 rounded-lg border border-red-500/30">
+                            <span class="text-red-400 font-bold block mb-1 text-xs">🔴 가까운 별 S</span>
+                            <div>시차: <span id="valSParallax" class="font-bold text-white">0.80"</span></div>
+                            <div>연주 시차(p): <span id="valSAnnual" class="font-bold text-amber-300">0.40"</span></div>
+                        </div>
+                        <div class="bg-slate-900/80 p-2.5 sm:p-3 rounded-lg border border-sky-500/30">
+                            <span class="text-sky-400 font-bold block mb-1 text-xs">🔵 멀리 있는 별 T</span>
+                            <div>시차: <span id="valTParallax" class="font-bold text-white">0.30"</span></div>
+                            <div>연주 시차(p): <span id="valTAnnual" class="font-bold text-amber-300">0.15"</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Concept Summary -->
+                <div class="bg-slate-800 p-3.5 sm:p-4 rounded-xl border border-slate-700 flex flex-col justify-center space-y-2">
+                    <h4 class="font-bold text-amber-300 text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-key"></i> 핵심 교과 개념 요약
+                    </h4>
+                    <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+                        <li><b>시차(Parallax)</b>: 지구의 $E_1$과 $E_2$에서 별을 볼 때 생기는 각도입니다.</li>
+                        <li><b>연주 시차(p)</b>: 시차의 <span class="text-amber-300 font-bold">절반(1/2)</span>에 해당하는 각도입니다.</li>
+                        <li><b>거리와의 관계</b>: 별까지의 거리($d$)가 멀수록 연주 시차($p$)는 <span class="text-red-400 font-bold">작아집니다 (반비례)</span>.</li>
+                        <li><b>측정 한계</b>: 아주 멀리 있는 별은 연주 시차가 너무 작아 측정하기 어렵습니다.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: 개념 확인 퀴즈 (단계별 풀이) -->
+        <section id="tab3" class="tab-content space-y-4 sm:space-y-6 hidden max-w-3xl mx-auto">
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 sm:p-6 text-center space-y-2 shadow-lg">
+                <div class="inline-block bg-sky-500/20 text-sky-400 p-3 rounded-full mb-1">
+                    <i class="fa-solid fa-circle-question text-2xl sm:text-3xl"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">이제 내가 제대로 이해했는지 확인해보자!</h2>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    각 문제를 올바르게 맞혀야 다음 문제로 나아갈 수 있습니다. 차근차근 도전해보세요!
+                </p>
+            </div>
+
+            <!-- Quiz Questions Container -->
+            <div class="space-y-4 sm:space-y-6">
+                <!-- Question 1 -->
+                <div id="quiz-card-1" class="bg-slate-800 border-2 border-sky-500 rounded-xl p-4 sm:p-6 transition-all shadow-lg">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <span class="bg-sky-500 text-slate-900 font-bold px-3 py-1 rounded-full text-xs">Q1 번 문제</span>
+                        <span id="q1-status" class="text-xs font-semibold text-sky-400">도전 중...</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-sm sm:text-base md:text-lg mb-3.5 leading-relaxed">
+                        1. 손가락이나 연필을 눈앞에 대고 왼쪽 눈과 오른쪽 눈을 번갈아 감아볼 때, 연필을 눈에 <u class="text-amber-300">더 가까이 가져올수록</u> 연필의 위치 이동 폭(시차)은 어떻게 될까요?
+                    </h3>
+                    <div class="space-y-2" id="q1-options">
+                        <button onclick="checkQuiz(1, 0)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>① 시차가 더 커진다 (위치 변화 폭이 커진다).</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(1, 1)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>② 시차가 더 작아진다 (위치 변화 폭이 줄어든다).</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(1, 2)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>③ 시차는 거리와 아무런 관련이 없다.</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                    </div>
+                    <div id="q1-explanation" class="hidden mt-4 p-3.5 sm:p-4 rounded-lg text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+
+                <!-- Question 2 (Initially Locked) -->
+                <div id="quiz-card-2" class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-4 sm:p-6 transition-all opacity-50 pointer-events-none">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <span class="bg-slate-700 text-slate-400 font-bold px-3 py-1 rounded-full text-xs">Q2 번 문제</span>
+                        <span id="q2-status" class="text-xs text-slate-500"><i class="fa-solid fa-lock mr-1"></i>1번 문제를 맞히면 열립니다</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-sm sm:text-base md:text-lg mb-3.5 leading-relaxed">
+                        2. 별까지의 거리가 멀어질수록 그 별의 <u class="text-amber-300">연주 시차</u> 크기는 어떻게 되나요?
+                    </h3>
+                    <div class="space-y-2" id="q2-options">
+                        <button onclick="checkQuiz(2, 0)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>① 연주 시차가 커진다.</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(2, 1)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>② 연주 시차가 작아진다.</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(2, 2)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>③ 거리와 상관없이 모든 별의 연주 시차는 동일하다.</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                    </div>
+                    <div id="q2-explanation" class="hidden mt-4 p-3.5 sm:p-4 rounded-lg text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+
+                <!-- Question 3 (Initially Locked) -->
+                <div id="quiz-card-3" class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-4 sm:p-6 transition-all opacity-50 pointer-events-none">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <span class="bg-slate-700 text-slate-400 font-bold px-3 py-1 rounded-full text-xs">Q3 번 문제</span>
+                        <span id="q3-status" class="text-xs text-slate-500"><i class="fa-solid fa-lock mr-1"></i>2번 문제를 맞히면 열립니다</span>
+                    </div>
+                    <h3 class="font-bold text-slate-100 text-sm sm:text-base md:text-lg mb-3.5 leading-relaxed">
+                        3. 교과서 말풍선 내용: 매우 멀리 있는 별까지의 거리를 측정할 때 연주 시차를 잘 이용하지 않는 이유는 무엇일까요?
+                    </h3>
+                    <div class="space-y-2" id="q3-options">
+                        <button onclick="checkQuiz(3, 0)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>① 멀리 있는 별은 빛나지 않아서 보이지 않기 때문</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(3, 1)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>② 연주 시차가 너무 작아서 정밀하게 측정하기 어렵기 때문</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                        <button onclick="checkQuiz(3, 2)" class="w-full text-left p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-xs sm:text-sm transition flex items-center justify-between group">
+                            <span>③ 멀리 있는 별은 지구가 공전해도 전혀 움직이지 않기 때문</span>
+                            <i class="fa-regular fa-circle text-slate-500 group-hover:text-sky-400"></i>
+                        </button>
+                    </div>
+                    <div id="q3-explanation" class="hidden mt-4 p-3.5 sm:p-4 rounded-lg text-xs sm:text-sm leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- Completion Banner -->
+            <div id="quiz-complete-banner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 sm:p-6 rounded-2xl shadow-xl text-center space-y-3">
+                <i class="fa-solid fa-award text-4xl sm:text-5xl text-amber-300 animate-bounce"></i>
+                <h3 class="text-xl sm:text-2xl font-black">축하합니다! 시차와 연주 시차 완벽 마스터!</h3>
+                <p class="text-xs sm:text-sm opacity-90 max-w-lg mx-auto leading-relaxed">
+                    중학교 2학년 과학 과정의 핵심 개념인 '시차-거리 반비례 관계'와 '별의 연주 시차 원리'를 모두 정확하게 이해하셨습니다.
+                </p>
+                <button onclick="resetQuiz()" class="bg-slate-900 text-emerald-300 hover:bg-slate-950 active:scale-95 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition shadow-lg">
+                    🔄 퀴즈 다시 풀어보기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Tab management
+        let currentTab = 'tab1';
+
+        // Tab 1 State (Pencil Parallax)
+        let currentEye = 'both'; // 'left', 'both', 'right'
+        
+        // Tab 2 State (Stellar Parallax)
+        let earthPos = 'E1'; // 'E1' (January), 'E2' (July)
+        let highlightT = false;
+
+        // Quiz State
+        let quizProgress = 1; // 1, 2, 3
+
+        window.onload = function() {
+            initCanvasResizing();
+            updatePencilSimulation();
+            updateStellarSimulation();
+        };
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-sky-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(tabId + '-btn');
+            activeBtn.classList.add('active');
+
+            // Trigger redraw on canvas resize
+            setTimeout(() => {
+                resizeAllCanvases();
+                if (tabId === 'tab1') updatePencilSimulation();
+                if (tabId === 'tab2') updateStellarSimulation();
+            }, 50);
+        }
+
+        function initCanvasResizing() {
+            window.addEventListener('resize', () => {
+                resizeAllCanvases();
+                if (currentTab === 'tab1') updatePencilSimulation();
+                if (currentTab === 'tab2') updateStellarSimulation();
+            });
+            resizeAllCanvases();
+        }
+
+        function resizeCanvas(canvas) {
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.height}px`;
+        }
+
+        function resizeAllCanvases() {
+            resizeCanvas(document.getElementById('pencilLabCanvas'));
+            resizeCanvas(document.getElementById('pencilFirstPersonCanvas'));
+            resizeCanvas(document.getElementById('stellarSpaceCanvas'));
+            resizeCanvas(document.getElementById('stellarSkyCanvas'));
+        }
+
+        function setPencilEye(eye) {
+            currentEye = eye;
+            ['left', 'both', 'right'].forEach(e => {
+                const btn = document.getElementById(`eye-${e}-btn`);
+                if (e === eye) {
+                    btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold transition bg-sky-600 text-white shadow";
+                } else {
+                    btn.className = "flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition bg-slate-800 text-slate-300 hover:text-white";
+                }
+            });
+            updatePencilSimulation();
+        }
+
+        function updatePencilSimulation() {
+            const distSliderVal = parseFloat(document.getElementById('pencilDistSlider').value);
+            
+            // Render Left 2/3 Lab Canvas
+            drawPencilLab(distSliderVal);
+
+            // Render Right 1/3 First-Person Canvas
+            drawPencilFirstPerson(distSliderVal);
+        }
+
+        function drawPencilLab(distVal) {
+            const canvas = document.getElementById('pencilLabCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Background grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            for(let x=0; x<w; x+=30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+            for(let y=0; y<h; y+=30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+            // 1. Draw Target Board at top (Numbers 1 to 7)
+            const boardY = Math.max(40, h * 0.12);
+            const boardMargin = Math.max(20, w * 0.08);
+            const boardWidth = w - boardMargin * 2;
+            
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(boardMargin, boardY - 15, boardWidth, 30);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(boardMargin, boardY - 15, boardWidth, 30);
+
+            // Number circles 1 to 7
+            const numPositions = [];
+            for (let i = 1; i <= 7; i++) {
+                const nx = boardMargin + (boardWidth / 8) * i;
+                numPositions.push(nx);
+
+                ctx.beginPath();
+                ctx.arc(nx, boardY, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#f59e0b'; // Amber yellow
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#78350f';
+                ctx.stroke();
+
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(i, nx, boardY);
+            }
+
+            // 2. Draw Eyes at Bottom
+            const eyeY = h - Math.max(45, h * 0.12);
+            const eyeSpacing = Math.min(50, w * 0.15);
+            const leftEyeX = w / 2 - eyeSpacing / 2;
+            const rightEyeX = w / 2 + eyeSpacing / 2;
+
+            // Student head silhouette
+            ctx.beginPath();
+            ctx.arc(w / 2, eyeY + 25, 35, Math.PI, Math.PI * 2);
+            ctx.fillStyle = '#475569';
+            ctx.fill();
+
+            // Left Eye
+            ctx.beginPath();
+            ctx.arc(leftEyeX, eyeY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = (currentEye === 'left' || currentEye === 'both') ? '#ef4444' : '#64748b';
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('왼쪽눈', leftEyeX, eyeY + 18);
+
+            // Right Eye
+            ctx.beginPath();
+            ctx.arc(rightEyeX, eyeY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = (currentEye === 'right' || currentEye === 'both') ? '#3b82f6' : '#64748b';
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('오른쪽눈', rightEyeX, eyeY + 18);
+
+            // 3. Draw Pencil Position
+            // Pencil distance mapped to canvas Y coordinate
+            const minPencilY = boardY + 40;
+            const maxPencilY = eyeY - 50;
+            const pencilY = maxPencilY - ((distVal - 20) / 60) * (maxPencilY - minPencilY);
+            const pencilX = w / 2;
+
+            // Draw Sight lines (Rays)
+            // Ray from Left Eye through Pencil to Board
+            const slopeL = (pencilY - eyeY) / (pencilX - leftEyeX);
+            const targetBoardXL = pencilX + (boardY - pencilY) / slopeL;
+
+            // Ray from Right Eye through Pencil to Board
+            const slopeR = (pencilY - eyeY) / (pencilX - rightEyeX);
+            const targetBoardXR = pencilX + (boardY - pencilY) / slopeR;
+
+            // Render Rays based on selected eye mode
+            if (currentEye === 'left' || currentEye === 'both') {
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)'; // Red ray
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftEyeX, eyeY);
+                ctx.lineTo(targetBoardXL, boardY);
+                ctx.stroke();
+            }
+
+            if (currentEye === 'right' || currentEye === 'both') {
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.7)'; // Blue ray
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rightEyeX, eyeY);
+                ctx.lineTo(targetBoardXR, boardY);
+                ctx.stroke();
+            }
+
+            // Draw Parallax Arc Angle at Pencil if both eyes are active
+            if (currentEye === 'both') {
+                const angleL = Math.atan2(eyeY - pencilY, leftEyeX - pencilX);
+                const angleR = Math.atan2(eyeY - pencilY, rightEyeX - pencilX);
+                ctx.beginPath();
+                ctx.arc(pencilX, pencilY, 22, angleL, angleR, false);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('시차', pencilX, pencilY + 34);
+            }
+
+            // Draw Pencil Icon
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.fillRect(pencilX - 4, pencilY - 15, 8, 30);
+            ctx.fillStyle = '#1e293b'; // Tip
+            ctx.beginPath();
+            ctx.moveTo(pencilX - 4, pencilY - 15);
+            ctx.lineTo(pencilX + 4, pencilY - 15);
+            ctx.lineTo(pencilX, pencilY - 22);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('연필', pencilX + 22, pencilY + 3);
+        }
+
+        function drawPencilFirstPerson(distVal) {
+            const canvas = document.getElementById('pencilFirstPersonCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Room/Wall Background
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, w, h);
+
+            // Draw 1~7 Numbered Board on wall
+            const boardY = h * 0.4;
+            const boardHeight = 50;
+            const boardMargin = 15;
+            const boardWidth = w - boardMargin * 2;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(boardMargin, boardY - boardHeight/2, boardWidth, boardHeight);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(boardMargin, boardY - boardHeight/2, boardWidth, boardHeight);
+
+            // Numbered positions 1 to 7
+            const numXCoords = [];
+            for (let i = 1; i <= 7; i++) {
+                const nx = boardMargin + (boardWidth / 8) * i;
+                numXCoords.push(nx);
+
+                ctx.beginPath();
+                ctx.arc(nx, boardY, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#f59e0b';
+                ctx.fill();
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(i, nx, boardY);
+            }
+
+            // Calculate shift value based on distance
+            const baseShift = ((80 - distVal) / 60) * (boardWidth / 4) + 12;
+
+            // Target X position calculation
+            const centerX = w / 2;
+            const leftTargetX = centerX + baseShift;
+            const rightTargetX = centerX - baseShift;
+
+            // Convert position to Board Number
+            const boardStep = boardWidth / 8;
+            const leftTargetVal = 4 + (baseShift / boardStep);
+            const rightTargetVal = 4 - (baseShift / boardStep);
+
+            // Pencil rendering function
+            const drawPencilInFOV = (px, colorHex, labelText) => {
+                const pencilH = 130 + ((80 - distVal) / 60) * 50; // Bigger when closer
+                const pencilW = 10 + ((80 - distVal) / 60) * 5;
+                const py = h - 10;
+
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.fillRect(px - pencilW/2 + 3, py - pencilH + 3, pencilW, pencilH);
+
+                // Body
+                ctx.fillStyle = colorHex;
+                ctx.fillRect(px - pencilW/2, py - pencilH, pencilW, pencilH);
+
+                // Tip
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(px - pencilW/2, py - pencilH);
+                ctx.lineTo(px + pencilW/2, py - pencilH);
+                ctx.lineTo(px, py - pencilH - 18);
+                ctx.fill();
+
+                // Lead
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.moveTo(px - pencilW/4, py - pencilH - 9);
+                ctx.lineTo(px + pencilW/4, py - pencilH - 9);
+                ctx.lineTo(px, py - pencilH - 18);
+                ctx.fill();
+
+                // Text tag
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText(labelText, px, py - pencilH - 24);
+            };
+
+            // STRICT RULE: Render ONLY 1 pencil when 'both' eye mode is selected!
+            if (currentEye === 'left') {
+                drawPencilInFOV(leftTargetX, '#ef4444', '왼쪽 눈 시야');
+            } else if (currentEye === 'right') {
+                drawPencilInFOV(rightTargetX, '#3b82f6', '오른쪽 눈 시야');
+            } else {
+                // Both eyes: 1 single clear pencil rendered in the center position
+                drawPencilInFOV(centerX, '#10b981', '양쪽 눈 시야 (실제 포커스)');
+            }
+
+            // Dynamic Feedback text update
+            const feedback = document.getElementById('pencilFeedback');
+            const shiftDiff = Math.abs(leftTargetVal - rightTargetVal).toFixed(1);
+
+            if (currentEye === 'left') {
+                feedback.innerHTML = `👁️ <b>왼쪽 눈으로 볼 때:</b> 오른쪽에 위치한 연필이 배경 <span class="text-amber-400 font-bold">${leftTargetVal.toFixed(1)}번</span> 위치 원판을 가리킵니다.`;
+            } else if (currentEye === 'right') {
+                feedback.innerHTML = `👁️ <b>오른쪽 눈으로 볼 때:</b> 왼쪽에 위치한 연필이 배경 <span class="text-amber-400 font-bold">${rightTargetVal.toFixed(1)}번</span> 위치 원판을 가리킵니다.`;
+            } else {
+                feedback.innerHTML = `👁️ <b>양쪽 눈으로 볼 때 (기본):</b> 연필이 중앙(<span class="text-emerald-400 font-bold">4.0번</span>)에 <b class="text-emerald-300">또렷하게 1개</b>로 보입니다. <br>💡 상단의 <b>'왼쪽 눈만'</b>과 <b>'오른쪽 눈만'</b> 버튼을 번갈아 눌러보면 연필이 좌우로 이동하는 <b>시차 현상(${shiftDiff}칸 이동)</b>을 뚜렷이 확인할 수 있습니다! (연필을 가까이 당길수록 이동 폭이 커집니다)`;
+            }
+        }
+
+        function toggleEarthPos() {
+            earthPos = (earthPos === 'E1') ? 'E2' : 'E1';
+            const btnText = document.getElementById('earthPosText');
+            if (earthPos === 'E1') {
+                btnText.innerText = "현재: E₁ (1월) ➔ E₂ (7월)로 이동하기";
+            } else {
+                btnText.innerText = "현재: E₂ (7월) ➔ E₁ (1월)로 이동하기";
+            }
+            updateStellarSimulation();
+        }
+
+        function toggleStarTParallaxHighlight() {
+            highlightT = !highlightT;
+            const btn = document.getElementById('highlightTBtn');
+            if (highlightT) {
+                btn.className = "bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/30 active:scale-95";
+            } else {
+                btn.className = "bg-slate-700 hover:bg-slate-600 border border-slate-500 text-amber-300 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95";
+            }
+            updateStellarSimulation();
+        }
+
+        function updateStellarSimulation() {
+            const distS = parseFloat(document.getElementById('starSDistSlider').value);
+            const distT = parseFloat(document.getElementById('starTDistSlider').value);
+
+            // Draw Left 2/3 Space Canvas
+            drawStellarSpace(distS, distT);
+
+            // Draw Right 1/3 Sky View Canvas
+            drawStellarSky(distS, distT);
+
+            // Update numerical values
+            const pS = (180 / distS).toFixed(2);
+            const pT = (180 / distT).toFixed(2);
+
+            document.getElementById('valSParallax').innerText = `${(pS * 2).toFixed(2)}"`;
+            document.getElementById('valSAnnual').innerText = `${pS}"`;
+
+            document.getElementById('valTParallax').innerText = `${(pT * 2).toFixed(2)}"`;
+            document.getElementById('valTAnnual').innerText = `${pT}"`;
+        }
+
+        function drawStellarSpace(distS, distT) {
+            const canvas = document.getElementById('stellarSpaceCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Background starry night
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+
+            // Random decorative space stars
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            for (let i = 0; i < 40; i++) {
+                const sx = (i * 97) % w;
+                const sy = (i * 53) % h;
+                ctx.fillRect(sx, sy, 1.5, 1.5);
+            }
+
+            // 1. Celestial Sphere Arc at top
+            const arcCenterX = w / 2;
+            const arcCenterY = h + 150;
+            const arcRadius = h + 80;
+
+            ctx.beginPath();
+            ctx.arc(arcCenterX, arcCenterY, arcRadius, Math.PI * 1.22, Math.PI * 1.78);
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 14;
+            ctx.stroke();
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('천 구 (배경 밤하늘)', w / 2, 22);
+
+            // 2. Sun & Earth Orbit (Bottom area)
+            const sunX = w / 2;
+            const sunY = h - 50;
+            const orbitRX = Math.min(100, w * 0.25);
+            const orbitRY = 25;
+
+            // Orbit ellipse
+            ctx.beginPath();
+            ctx.ellipse(sunX, sunY, orbitRX, orbitRY, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#64748b';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Sun
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 15, 0, Math.PI * 2);
+            ctx.fillStyle = '#f97316'; // Sun orange
+            ctx.fill();
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('태양', sunX, sunY + 3);
+
+            // Earth positions E1 (right) and E2 (left)
+            const e1X = sunX + orbitRX;
+            const e1Y = sunY;
+            const e2X = sunX - orbitRX;
+            const e2Y = sunY;
+
+            // Draw Earth E1
+            ctx.beginPath();
+            ctx.arc(e1X, e1Y, 9, 0, Math.PI * 2);
+            ctx.fillStyle = (earthPos === 'E1') ? '#38bdf8' : '#0284c7';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (earthPos === 'E1') ? 2.5 : 1;
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('지구 E₁', e1X + 18, e1Y + 3);
+
+            // Draw Earth E2
+            ctx.beginPath();
+            ctx.arc(e2X, e2Y, 9, 0, Math.PI * 2);
+            ctx.fillStyle = (earthPos === 'E2') ? '#38bdf8' : '#0284c7';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = (earthPos === 'E2') ? 2.5 : 1;
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('지구 E₂', e2X - 22, e2Y + 3);
+
+            // 3. Stars Position: Star S (Red, close) and Star T (Blue, far)
+            const starSX = sunX;
+            const starSY = sunY - (distS / 480) * (h * 0.65);
+
+            const starTX = sunX;
+            const starTY = sunY - (distT / 480) * (h * 0.65);
+
+            // 4. Ray Projections & Positions on Celestial Sphere
+            // Star S rays
+            const slopeS1 = (starSY - e1Y) / (starSX - e1X);
+            const projS1X = starSX + (35 - starSY) / slopeS1;
+
+            const slopeS2 = (starSY - e2Y) / (starSX - e2X);
+            const projS2X = starSX + (35 - starSY) / slopeS2;
+
+            // Star T rays
+            const slopeT1 = (starTY - e1Y) / (starTX - e1X);
+            const projT1X = starTX + (35 - starTY) / slopeT1;
+
+            const slopeT2 = (starTY - e2Y) / (starTX - e2X);
+            const projT2X = starTX + (35 - starTY) / slopeT2;
+
+            // Green Sightlines for Star S
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(e1X, e1Y); ctx.lineTo(projS1X, 35);
+            ctx.moveTo(e2X, e2Y); ctx.lineTo(projS2X, 35);
+            ctx.stroke();
+
+            // Blue Sightlines for Star T
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(e1X, e1Y); ctx.lineTo(projT1X, 35);
+            ctx.moveTo(e2X, e2Y); ctx.lineTo(projT2X, 35);
+            ctx.stroke();
+
+            // Red Dashed Reference Line
+            ctx.strokeStyle = '#ef4444';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(sunX, sunY);
+            ctx.lineTo(sunX, 30);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Projected positions on Celestial Sphere
+            // S1 & S2
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(projS1X, 35, 5, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(projS2X, 35, 5, 0, Math.PI*2); ctx.fill();
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('S₁', projS1X + 8, 37);
+            ctx.fillText('S₂', projS2X - 8, 37);
+
+            // T1 & T2
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(projT1X, 35, 4, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(projT2X, 35, 4, 0, Math.PI*2); ctx.fill();
+            ctx.fillText('T₁', projT1X + 8, 37);
+            ctx.fillText('T₂', projT2X - 8, 37);
+
+            // Draw Star S Icon
+            ctx.beginPath();
+            ctx.arc(starSX, starSY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444'; // Red star S
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('별 S (가까움)', starSX + 32, starSY + 3);
+
+            // Draw Star T Icon
+            ctx.beginPath();
+            ctx.arc(starTX, starTY, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#38bdf8'; // Blue star T
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('별 T (멀음)', starTX + 28, starTY + 3);
+
+            // Parallax Arc for Star S
+            ctx.beginPath();
+            ctx.arc(starSX, starSY, 25, Math.PI * 1.35, Math.PI * 1.65);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText('시차', starSX - 18, starSY + 16);
+            ctx.fillText('연주 시차(p)', starSX - 28, starSY + 28);
+
+            // Highlight Star T Parallax if button activated
+            if (highlightT) {
+                ctx.beginPath();
+                ctx.arc(starTX, starTY, 20, Math.PI * 1.42, Math.PI * 1.58);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText('★ 별 T의 아주 작은 연주 시차!', starTX + 10, starTY - 12);
+            }
+        }
+
+        function drawStellarSky(distS, distT) {
+            const canvas = document.getElementById('stellarSkyCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Night Sky window frame
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // Background reference constellation stars
+            ctx.fillStyle = '#475569';
+            const fixedStars = [
+                {x: w*0.15, y: h*0.2}, {x: w*0.85, y: h*0.25},
+                {x: w*0.1, y: h*0.7}, {x: w*0.9, y: h*0.75},
+                {x: w*0.3, y: h*0.85}, {x: w*0.7, y: h*0.85}
+            ];
+            fixedStars.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x, s.y, 2, 0, Math.PI*2); ctx.fill();
+            });
+
+            // Center Meridian line
+            ctx.strokeStyle = '#334155';
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Calculate apparent pixel position shift on night sky
+            const shiftS = ((280 - distS) / 130) * (w * 0.25) + 16;
+            const shiftT = ((480 - distT) / 180) * (w * 0.1) + 5;
+
+            const posX_S = (earthPos === 'E1') ? (w/2 + shiftS) : (w/2 - shiftS);
+            const posX_T = (earthPos === 'E1') ? (w/2 + shiftT) : (w/2 - shiftT);
+
+            const posY_S = h * 0.4;
+            const posY_T = h * 0.6;
+
+            // Draw Trajectory lines (S1 <-> S2)
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w/2 - shiftS, posY_S); ctx.lineTo(w/2 + shiftS, posY_S);
+            ctx.stroke();
+
+            // Draw Trajectory lines (T1 <-> T2)
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w/2 - shiftT, posY_T); ctx.lineTo(w/2 + shiftT, posY_T);
+            ctx.stroke();
+
+            // Draw Star S (Red)
+            ctx.beginPath();
+            ctx.arc(posX_S, posY_S, 7, 0, Math.PI*2);
+            ctx.fillStyle = '#ef4444';
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(`별 S (${earthPos === 'E1' ? 'S₁' : 'S₂'})`, posX_S, posY_S - 12);
+
+            // Draw Star T (Blue)
+            ctx.beginPath();
+            ctx.arc(posX_T, posY_T, 6, 0, Math.PI*2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(`별 T (${earthPos === 'E1' ? 'T₁' : 'T₂'})`, posX_T, posY_T - 10);
+
+            // Bottom explanation
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`지구 위치 ${earthPos} 관측 중`, w/2, h - 12);
+        }
+
+        const quizAnswers = [0, 1, 1]; // Correct option indices for Q1, Q2, Q3
+
+        function checkQuiz(qNum, selectedOption) {
+            const expDiv = document.getElementById(`q${qNum}-explanation`);
+            expDiv.classList.remove('hidden');
+
+            const isCorrect = (selectedOption === quizAnswers[qNum - 1]);
+
+            if (isCorrect) {
+                expDiv.className = "mt-4 p-3.5 sm:p-4 rounded-lg text-xs sm:text-sm leading-relaxed bg-emerald-950/80 border border-emerald-500 text-emerald-200";
+                
+                if (qNum === 1) {
+                    expDiv.innerHTML = "✅ <b>정답입니다!</b> 연필이 눈에 가까워질수록 시선이 많이 벌어져 배경 번호판에서 이동하는 시차(위치 변화 폭)가 훨씬 커집니다.";
+                    document.getElementById('q1-status').innerText = "🎉 정답 완료!";
+                    document.getElementById('q1-status').className = "text-xs font-bold text-emerald-400";
+                    unlockQuiz(2);
+                } else if (qNum === 2) {
+                    expDiv.innerHTML = "✅ <b>정답입니다!</b> 별까지의 거리가 멀어질수록 지구가 공전하면서 보이는 위치 변화(연주 시차)는 반비례하여 작아집니다.";
+                    document.getElementById('q2-status').innerText = "🎉 정답 완료!";
+                    document.getElementById('q2-status').className = "text-xs font-bold text-emerald-400";
+                    unlockQuiz(3);
+                } else if (qNum === 3) {
+                    expDiv.innerHTML = "✅ <b>정답입니다!</b> 교과서 말풍선 내용처럼 아주 멀리 있는 별은 연주 시차가 너무 작아 정밀하게 측정하기 어렵습니다.";
+                    document.getElementById('q3-status').innerText = "🎉 정답 완료!";
+                    document.getElementById('q3-status').className = "text-xs font-bold text-emerald-400";
+                    document.getElementById('quiz-complete-banner').classList.remove('hidden');
+                }
+            } else {
+                expDiv.className = "mt-4 p-3.5 sm:p-4 rounded-lg text-xs sm:text-sm leading-relaxed bg-rose-950/80 border border-rose-500 text-rose-200";
+                expDiv.innerHTML = "❌ <b>다시 생각해보세요!</b> 위 실험 탭에서 슬라이더를 직접 움직여 시차 변화를 확인한 후 다시 도전해보세요.";
+            }
+        }
+
+        function unlockQuiz(qNum) {
+            const card = document.getElementById(`quiz-card-${qNum}`);
+            card.classList.remove('opacity-50', 'pointer-events-none', 'bg-slate-800/40');
+            card.classList.add('bg-slate-800', 'border-2', 'border-sky-500', 'shadow-lg');
+            
+            const status = document.getElementById(`q${qNum}-status`);
+            status.innerText = "도전 가능!";
+            status.className = "text-xs font-bold text-sky-400";
+        }
+
+        function resetQuiz() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
